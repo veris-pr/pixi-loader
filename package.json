@@ -29,7 +29,7 @@
     }
   },
   "scripts": {
-    "dev": "vp dev examples",
+    "dev": "vp dev",
     "check": "vp check",
     "test": "vp test",
     "build": "vp pack",

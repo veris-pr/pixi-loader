@@ -23,6 +23,7 @@ npm install pixi-loader
   const loader = createPixiLoader(document.querySelector("#loader"), {
     type: "snake",
     theme: "mono",
+    respectReducedMotion: false,
     speed: 1,
     pixelSize: 3,
   });
@@ -37,17 +38,17 @@ npm install pixi-loader
 
 ## Current loaders
 
-| Loader   | Status    | Description                                              |
-| -------- | --------- | -------------------------------------------------------- |
-| `runner` | Available | A small original pixel runner that jumps over obstacles. |
-| `snake`  | Available | A looping pixel snake that grows as it catches food.     |
+| Loader   | Status    | Description                                                     |
+| -------- | --------- | --------------------------------------------------------------- |
+| `runner` | Available | A Chrome Dino-style runner using the bundled dino sprite sheet. |
+| `snake`  | Available | A looping pixel snake that grows as it catches food.            |
 
 ## Design goals
 
 - **Framework independent**: canvas-first, no React/Preact assumptions.
 - **Dependency free**: no runtime dependencies.
 - **Accessible by default**: supports labels and reduced-motion behavior.
-- **Original art**: no copyrighted game sprites or assets.
+- **Bundled assets**: game sprites are embedded so consumers do not manage files.
 - **Tiny API**: create, start, stop, destroy.
 
 ## API
@@ -96,6 +97,10 @@ vp check
 vp test
 vp pack
 ```
+
+Open the demo at `http://localhost:5173/` after running `vp dev`. The demo
+sets `respectReducedMotion: false` so the examples always animate while you are
+checking them locally.
 
 For this library, `vp pack` is the production package build. `vp build` is the
 Vite application build command and is mainly useful once the demo gallery grows

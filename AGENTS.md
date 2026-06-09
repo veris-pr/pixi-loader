@@ -58,7 +58,7 @@ When adding a loader:
 
 - No runtime dependencies unless there is a strong reason.
 - Keep the core framework-agnostic; adapters should be separate later.
-- Use original pixel art only. Do not copy copyrighted game sprites.
+- Document bundled asset provenance when adding sprite sheets.
 - Keep scene state instance-local.
 - Prefer small, explicit loader implementations over premature shared engines.
 - Extract shared rendering helpers only after at least three loaders need the
