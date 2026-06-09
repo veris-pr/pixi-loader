@@ -82,6 +82,131 @@ const loader = createPixiLoader(canvas, {
 - React and Preact adapters
 - Demo gallery
 
+## Creating a new loader
+
+Every loader is a small scene with private state and three responsibilities:
+set up optional assets, advance state, and render one frame.
+
+### 1. Pick the game loop
+
+Write down the minimal loop before coding:
+
+| Game      | Loop example                                          |
+| --------- | ----------------------------------------------------- |
+| Tetris    | Piece falls, lands, clears line, next piece appears.  |
+| Racing    | Road scrolls, car shifts lanes, obstacles pass by.    |
+| Pong      | Ball bounces, paddles track it, score blinks.         |
+| Pac-style | Character follows path, eats dots, ghost passes near. |
+
+Keep the loader non-interactive and deterministic enough to loop forever.
+
+### 2. Add the loader type
+
+Update `src/types.ts`:
+
+```ts
+export type PixiLoaderType = "runner" | "snake" | "tetris";
+```
+
+### 3. Create the scene file
+
+Create `src/loaders/tetris.ts`:
+
+```ts
+import type { PixiLoaderScene, PixiLoaderSceneContext } from "../types";
+
+interface TetrisState {
+  elapsedMs: number;
+}
+
+export function createTetrisLoader(): PixiLoaderScene {
+  const state: TetrisState = {
+    elapsedMs: 0,
+  };
+
+  return {
+    name: "tetris",
+    update(context, deltaMs) {
+      state.elapsedMs += deltaMs * context.speed;
+    },
+    render(context) {
+      const { ctx, width, height, palette } = context;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = palette.background;
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw the current frame here.
+    },
+  };
+}
+```
+
+Important: keep state inside `createTetrisLoader()` so each canvas gets its own
+animation state.
+
+### 4. Register and export it
+
+Update `src/core.ts`:
+
+```ts
+import { createTetrisLoader } from "./loaders/tetris";
+
+const LOADERS = {
+  runner: createRunnerLoader,
+  snake: createSnakeLoader,
+  tetris: createTetrisLoader,
+};
+```
+
+Update `src/index.ts`:
+
+```ts
+export { createTetrisLoader } from "./loaders/tetris";
+```
+
+### 5. Add it to the demo
+
+Update `index.html`:
+
+```html
+<canvas data-loader="tetris" aria-label="Tetris loading animation"></canvas>
+```
+
+The demo sets `respectReducedMotion: false` so examples always animate locally.
+
+### 6. Add a small test
+
+Create `src/loaders/tetris.test.ts`:
+
+```ts
+import { describe, expect, it } from "vite-plus/test";
+
+import { createTetrisLoader } from "./tetris";
+
+describe("createTetrisLoader", () => {
+  it("creates isolated scene instances", () => {
+    expect(createTetrisLoader()).not.toBe(createTetrisLoader());
+  });
+});
+```
+
+### 7. Validate
+
+```sh
+vp check
+vp test
+vp pack
+```
+
+Then run the demo:
+
+```sh
+vp dev
+```
+
+Open `http://localhost:5173/` and confirm the loader visibly animates.
+
 ## License
 
 MIT

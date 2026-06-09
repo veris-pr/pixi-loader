@@ -45,14 +45,70 @@ interface PixiLoaderScene {
 }
 ```
 
-When adding a loader:
+## Repeatable Loader Authoring Workflow
 
-1. Add its literal name to `PixiLoaderType`.
-2. Add a scene factory in `src/loaders/<name>.ts`.
-3. Register the factory in `src/core.ts`.
-4. Export the factory from `src/index.ts`.
-5. Add a small isolation test.
-6. Update `README.md` and `examples/index.html`.
+Use these steps for every new pixel game loader.
+
+1. Define the visual loop in one sentence: "The loader shows X doing Y forever."
+2. Add the loader literal to `PixiLoaderType` in `src/types.ts`.
+3. Create `src/loaders/<name>.ts`.
+4. Define a private state interface in that file.
+5. Export `create<Name>Loader(): PixiLoaderScene`.
+6. Keep all mutable state inside the factory, not at module scope.
+7. Implement `update(context, deltaMs)` to advance state with `context.speed`.
+8. Implement `render(context)` to clear the canvas and draw one frame.
+9. Use `context.palette` for colors unless the loader intentionally uses bundled sprites.
+10. Register the factory in `LOADERS` in `src/core.ts`.
+11. Export the factory from `src/index.ts`.
+12. Add `<canvas data-loader="<name>">` to `index.html` and `examples/index.html`.
+13. Add `src/loaders/<name>.test.ts` with at least an isolation test.
+14. Update `README.md` current loaders and usage docs.
+15. Run `vp check`, `vp test`, and `vp pack`.
+
+### Scene Skeleton
+
+```ts
+import type { PixiLoaderScene, PixiLoaderSceneContext } from "../types";
+
+interface ExampleState {
+  elapsedMs: number;
+}
+
+export function createExampleLoader(): PixiLoaderScene {
+  const state: ExampleState = {
+    elapsedMs: 0,
+  };
+
+  return {
+    name: "example",
+    update(context, deltaMs) {
+      state.elapsedMs += deltaMs * context.speed;
+    },
+    render(context) {
+      renderExample(state, context);
+    },
+  };
+}
+
+function renderExample(state: ExampleState, context: PixiLoaderSceneContext): void {
+  const { ctx, width, height, palette } = context;
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = palette.background;
+  ctx.fillRect(0, 0, width, height);
+}
+```
+
+### Acceptance Criteria for a Loader
+
+- It animates without user input.
+- It loops indefinitely.
+- It uses isolated state per canvas instance.
+- It respects `context.speed`.
+- It works with the `mono` theme unless using embedded sprite assets.
+- It does not introduce runtime dependencies.
+- It is visible in the local demo.
+- It passes `vp check`, `vp test`, and `vp pack`.
 
 ## Design Rules
 
