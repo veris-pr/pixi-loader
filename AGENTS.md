@@ -45,6 +45,13 @@ interface PixiLoaderScene {
 }
 ```
 
+Most new loaders should not implement that object manually. Prefer the
+action-scene framework in `src/game/action-scene.ts`:
+
+```txt
+state + actions + controller + renderer = PixiLoaderScene
+```
+
 ## Repeatable Loader Authoring Workflow
 
 Use these steps for every new pixel game loader.
@@ -53,42 +60,59 @@ Use these steps for every new pixel game loader.
 2. Add the loader literal to `PixiLoaderType` in `src/types.ts`.
 3. Create `src/loaders/<name>.ts`.
 4. Define a private state interface in that file.
-5. Export `create<Name>Loader(): PixiLoaderScene`.
-6. Keep all mutable state inside the factory, not at module scope.
-7. Implement `update(context, deltaMs)` to advance state with `context.speed`.
-8. Implement `render(context)` to clear the canvas and draw one frame.
-9. Use `context.palette` for colors unless the loader intentionally uses bundled sprites.
-10. Register the factory in `LOADERS` in `src/core.ts`.
-11. Export the factory from `src/index.ts`.
-12. Add `<canvas data-loader="<name>">` to `index.html` and `examples/index.html`.
-13. Add `src/loaders/<name>.test.ts` with at least an isolation test.
-14. Update `README.md` current loaders and usage docs.
-15. Run `vp check`, `vp test`, and `vp pack`.
+5. Define action names as a string union, for example `"move" | "eat"`.
+6. Define one `GameAction<State>` per verb.
+7. Define a `GameController<State, ActionName>` that selects action order.
+8. Export `create<Name>Loader(): PixiLoaderScene` using `createActionGameScene`.
+9. Keep all mutable state inside `createState()`, not at module scope.
+10. Render from state only; do not mutate state from render functions.
+11. Use `context.palette` for colors unless the loader intentionally uses bundled sprites.
+12. Register the factory in `LOADERS` in `src/core.ts`.
+13. Export the factory from `src/index.ts`.
+14. Add `<canvas data-loader="<name>">` to `index.html` and `examples/index.html`.
+15. Add `src/loaders/<name>.test.ts` with at least an isolation test.
+16. Update `README.md` current loaders and usage docs.
+17. Run `vp check`, `vp test`, and `vp pack`.
 
 ### Scene Skeleton
 
 ```ts
+import { createActionGameScene } from "../game/action-scene";
+import type { GameAction, GameController } from "../game/action-scene";
 import type { PixiLoaderScene, PixiLoaderSceneContext } from "../types";
 
 interface ExampleState {
   elapsedMs: number;
 }
 
-export function createExampleLoader(): PixiLoaderScene {
-  const state: ExampleState = {
-    elapsedMs: 0,
-  };
+type ExampleActionName = "advance";
 
-  return {
+export function createExampleLoader(): PixiLoaderScene {
+  return createActionGameScene<ExampleState, ExampleActionName>({
     name: "example",
-    update(context, deltaMs) {
-      state.elapsedMs += deltaMs * context.speed;
+    createState() {
+      return { elapsedMs: 0 };
     },
-    render(context) {
-      renderExample(state, context);
+    actions: {
+      advance,
     },
-  };
+    controller,
+    render: renderExample,
+  });
 }
+
+const controller: GameController<ExampleState, ExampleActionName> = {
+  selectActions() {
+    return ["advance"];
+  },
+};
+
+const advance: GameAction<ExampleState> = {
+  name: "advance",
+  update(state, context) {
+    state.elapsedMs += context.deltaMs * context.speed;
+  },
+};
 
 function renderExample(state: ExampleState, context: PixiLoaderSceneContext): void {
   const { ctx, width, height, palette } = context;

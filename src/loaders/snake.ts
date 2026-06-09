@@ -1,3 +1,5 @@
+import { createActionGameScene } from "../game/action-scene";
+import type { GameAction, GameController } from "../game/action-scene";
 import type { PixiLoaderPalette, PixiLoaderScene, PixiLoaderSceneContext } from "../types";
 
 interface GridPoint {
@@ -12,6 +14,8 @@ interface SnakeState {
   foodIndex: number;
 }
 
+type SnakeActionName = "move" | "eat";
+
 const GRID_COLUMNS = 24;
 const GRID_ROWS = 12;
 const CELL_SIZE = 4;
@@ -25,38 +29,53 @@ const FOOD_DISTANCE = 11;
 const SNAKE_PATH = createLoopPath();
 
 export function createSnakeLoader(): PixiLoaderScene {
-  const state: SnakeState = {
-    elapsedMs: 0,
-    headIndex: 0,
-    length: INITIAL_LENGTH,
-    foodIndex: FOOD_DISTANCE,
-  };
-
-  return {
+  return createActionGameScene<SnakeState, SnakeActionName>({
     name: "snake",
-    update(context, deltaMs) {
-      updateSnake(state, context, deltaMs);
+    createState() {
+      return {
+        elapsedMs: 0,
+        headIndex: 0,
+        length: INITIAL_LENGTH,
+        foodIndex: FOOD_DISTANCE,
+      };
     },
-    render(context) {
-      renderSnake(state, context);
+    actions: {
+      move: moveSnake,
+      eat: eatFood,
     },
-  };
+    controller: snakeController,
+    render: renderSnake,
+  });
 }
 
-function updateSnake(state: SnakeState, context: PixiLoaderSceneContext, deltaMs: number): void {
-  const stepMs = BASE_STEP_MS / context.speed;
-  state.elapsedMs += deltaMs;
+const snakeController: GameController<SnakeState, SnakeActionName> = {
+  selectActions() {
+    return ["move", "eat"];
+  },
+};
 
-  while (state.elapsedMs >= stepMs) {
-    state.elapsedMs -= stepMs;
-    state.headIndex = nextPathIndex(state.headIndex);
+const moveSnake: GameAction<SnakeState> = {
+  name: "move",
+  update(state, context) {
+    const stepMs = BASE_STEP_MS / context.speed;
+    state.elapsedMs += context.deltaMs;
 
+    while (state.elapsedMs >= stepMs) {
+      state.elapsedMs -= stepMs;
+      state.headIndex = nextPathIndex(state.headIndex);
+    }
+  },
+};
+
+const eatFood: GameAction<SnakeState> = {
+  name: "eat",
+  update(state) {
     if (state.headIndex === state.foodIndex) {
       state.length = state.length >= MAX_LENGTH ? INITIAL_LENGTH : state.length + 1;
       state.foodIndex = (state.headIndex + FOOD_DISTANCE + state.length) % SNAKE_PATH.length;
     }
-  }
-}
+  },
+};
 
 function renderSnake(state: SnakeState, context: PixiLoaderSceneContext): void {
   const { ctx, width, height, palette } = context;

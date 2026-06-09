@@ -84,8 +84,42 @@ const loader = createPixiLoader(canvas, {
 
 ## Creating a new loader
 
-Every loader is a small scene with private state and three responsibilities:
-set up optional assets, advance state, and render one frame.
+This is the full path from idea to a working loader in the demo.
+
+### Before you start
+
+Install dependencies and run the demo:
+
+```sh
+vp install
+vp dev
+```
+
+Open `http://localhost:5173/`. Keep this running while you build the loader.
+
+Most loaders should use the action-scene framework:
+
+```txt
+state + actions + controller + renderer = loader
+```
+
+The framework owns the `PixiLoaderScene` wrapper. Your loader owns the game loop:
+what state exists, which actions run, and how one frame is drawn.
+
+### Files you will touch
+
+For a loader named `tetris`, expect to edit or add:
+
+| File                         | Change                                          |
+| ---------------------------- | ----------------------------------------------- |
+| `src/types.ts`               | Add `"tetris"` to `PixiLoaderType`.             |
+| `src/loaders/tetris.ts`      | Implement state, actions, controller, renderer. |
+| `src/core.ts`                | Register `tetris: createTetrisLoader`.          |
+| `src/index.ts`               | Export `createTetrisLoader`.                    |
+| `src/loaders/tetris.test.ts` | Add an isolation test.                          |
+| `index.html`                 | Add the loader to the local demo.               |
+| `examples/index.html`        | Add the loader to the examples page.            |
+| `README.md`                  | Add the loader to the current loaders table.    |
 
 ### 1. Pick the game loop
 
@@ -100,7 +134,35 @@ Write down the minimal loop before coding:
 
 Keep the loader non-interactive and deterministic enough to loop forever.
 
-### 2. Add the loader type
+Good loader loops are short and visible within 1-3 seconds. Avoid long intros.
+
+### 2. Name the state, actions, and controller
+
+Before writing code, decide these three pieces:
+
+```txt
+State:      What changes over time?
+Actions:    What verbs mutate that state?
+Controller: Which actions run each frame?
+```
+
+Example for snake:
+
+```txt
+State:      headIndex, length, foodIndex, elapsedMs
+Actions:    move, eat
+Controller: always run move, then eat
+```
+
+Example for racing:
+
+```txt
+State:      roadOffset, carLane, obstacleY
+Actions:    scrollRoad, swayCar, moveObstacle, resetObstacle
+Controller: run all actions every frame
+```
+
+### 3. Add the loader type
 
 Update `src/types.ts`:
 
@@ -108,44 +170,105 @@ Update `src/types.ts`:
 export type PixiLoaderType = "runner" | "snake" | "tetris";
 ```
 
-### 3. Create the scene file
+### 4. Create the scene file
 
 Create `src/loaders/tetris.ts`:
 
 ```ts
+import { createActionGameScene } from "../game/action-scene";
+import type { GameAction, GameController } from "../game/action-scene";
 import type { PixiLoaderScene, PixiLoaderSceneContext } from "../types";
 
 interface TetrisState {
   elapsedMs: number;
+  activePieceY: number;
 }
 
+type TetrisActionName = "fall" | "land";
+
 export function createTetrisLoader(): PixiLoaderScene {
-  const state: TetrisState = {
-    elapsedMs: 0,
-  };
-
-  return {
+  return createActionGameScene<TetrisState, TetrisActionName>({
     name: "tetris",
-    update(context, deltaMs) {
-      state.elapsedMs += deltaMs * context.speed;
+    createState() {
+      return {
+        elapsedMs: 0,
+        activePieceY: 0,
+      };
     },
-    render(context) {
-      const { ctx, width, height, palette } = context;
-
-      ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = palette.background;
-      ctx.fillRect(0, 0, width, height);
-
-      // Draw the current frame here.
+    actions: {
+      fall: fallPiece,
+      land: landPiece,
     },
-  };
+    controller: tetrisController,
+    render: renderTetris,
+  });
+}
+
+const tetrisController: GameController<TetrisState, TetrisActionName> = {
+  selectActions() {
+    return ["fall", "land"];
+  },
+};
+
+const fallPiece: GameAction<TetrisState> = {
+  name: "fall",
+  update(state, context) {
+    state.elapsedMs += context.deltaMs * context.speed;
+    if (state.elapsedMs >= 120) {
+      state.elapsedMs = 0;
+      state.activePieceY += 1;
+    }
+  },
+};
+
+const landPiece: GameAction<TetrisState> = {
+  name: "land",
+  update(state) {
+    if (state.activePieceY > 12) state.activePieceY = 0;
+  },
+};
+
+function renderTetris(state: TetrisState, context: PixiLoaderSceneContext): void {
+  const { ctx, width, height, palette } = context;
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = palette.background;
+  ctx.fillRect(0, 0, width, height);
+
+  // Draw the current frame from state.activePieceY here.
 }
 ```
 
 Important: keep state inside `createTetrisLoader()` so each canvas gets its own
 animation state.
 
-### 4. Register and export it
+### 5. Define actions and controllers
+
+Use actions for small verbs: `fall`, `land`, `eat`, `turn`, `bounce`, `scroll`,
+`spawn`, `jump`, `duck`.
+
+Use the controller to decide which actions run each frame:
+
+```ts
+const controller: GameController<State, ActionName> = {
+  selectActions(state) {
+    return state.isPaused ? [] : ["move", "eat"];
+  },
+};
+```
+
+For loaders, controllers are usually scripted. They should not wait for keyboard
+or pointer input.
+
+Rules:
+
+- Actions may mutate state.
+- Renderers should not mutate state.
+- Controllers should choose action names, not directly mutate state.
+- Use `context.deltaMs` and `context.speed` for motion.
+- Keep mutable state inside `createState()`.
+
+### 6. Register and export it
 
 Update `src/core.ts`:
 
@@ -165,9 +288,9 @@ Update `src/index.ts`:
 export { createTetrisLoader } from "./loaders/tetris";
 ```
 
-### 5. Add it to the demo
+### 7. Add it to the demo
 
-Update `index.html`:
+Update `index.html` and `examples/index.html`:
 
 ```html
 <canvas data-loader="tetris" aria-label="Tetris loading animation"></canvas>
@@ -175,7 +298,7 @@ Update `index.html`:
 
 The demo sets `respectReducedMotion: false` so examples always animate locally.
 
-### 6. Add a small test
+### 8. Add a small test
 
 Create `src/loaders/tetris.test.ts`:
 
@@ -191,7 +314,17 @@ describe("createTetrisLoader", () => {
 });
 ```
 
-### 7. Validate
+### 9. Update docs
+
+Add the loader to the current loaders table:
+
+```md
+| `tetris` | Available | Falling tetromino blocks that clear and reset. |
+```
+
+If it uses a bundled sprite sheet, document where the asset came from.
+
+### 10. Validate
 
 ```sh
 vp check
@@ -206,6 +339,22 @@ vp dev
 ```
 
 Open `http://localhost:5173/` and confirm the loader visibly animates.
+
+### Done checklist
+
+Before calling a loader ready:
+
+- [ ] It appears in the local demo.
+- [ ] It starts automatically.
+- [ ] It visibly animates without user input.
+- [ ] It loops forever.
+- [ ] It respects `speed`.
+- [ ] It uses greyscale `mono` colors unless it intentionally uses sprites.
+- [ ] It has isolated state per canvas instance.
+- [ ] It has a test file.
+- [ ] `vp check` passes.
+- [ ] `vp test` passes.
+- [ ] `vp pack` passes.
 
 ## License
 
