@@ -35,7 +35,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm exec vp build examples --outDir ../dist-pages --emptyOutDir --base /pixi-loader/
+      - run: pnpm run build:pages
 
       - uses: actions/configure-pages@v5
 

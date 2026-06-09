@@ -41,6 +41,7 @@
     "check": "vp check",
     "test": "vp test",
     "build": "vp pack",
+    "build:pages": "vp build --config vite.pages.config.ts",
     "pack:dry": "vp pack && pnpm pack --dry-run"
   },
   "devDependencies": {
