@@ -26,6 +26,14 @@
     ".": {
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.mts",
+      "import": "./dist/react.mjs"
+    },
+    "./preact": {
+      "types": "./dist/preact.d.mts",
+      "import": "./dist/preact.mjs"
     }
   },
   "scripts": {
@@ -36,8 +44,23 @@
     "pack:dry": "vp pack && pnpm pack --dry-run"
   },
   "devDependencies": {
+    "@types/react": "^19.0.0",
+    "preact": "^10.0.0",
+    "react": "^19.0.0",
     "typescript": "^6.0.3",
     "vite-plus": "^0.1.24"
+  },
+  "peerDependencies": {
+    "preact": ">=10",
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "preact": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   },
   "packageManager": "pnpm@11.5.2"
 }

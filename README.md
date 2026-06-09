@@ -9,12 +9,15 @@ React, Preact, Vue, Svelte, or any other browser UI layer.
 ## Loaders
 
 ### pac-man
+
 <img width="400" alt="Screenshot 2026-06-09 at 5 25 07 PM" src="https://github.com/user-attachments/assets/aa8eda2a-b8a3-46d8-992d-4662ac5615a9" />
 
 ### snake
+
 <img width="400" alt="Screenshot 2026-06-09 at 5 25 01 PM" src="https://github.com/user-attachments/assets/88609a07-2e54-48e1-a3d4-ca6c20704bb9" />
 
 ### dino
+
 <img width="400" alt="Screenshot 2026-06-09 at 5 24 54 PM" src="https://github.com/user-attachments/assets/db7b9de1-2b4c-49e3-84f2-95a8b208613c" />
 
 ## Usage
@@ -74,7 +77,7 @@ const loader = createPixiLoader(canvas, {
 
 ### React
 
-```jsx
+```tsx
 import { PixiLoader } from "pixi-loader/react";
 
 export function LoadingState() {
@@ -84,7 +87,7 @@ export function LoadingState() {
 
 ### Preact
 
-```jsx
+```tsx
 import { PixiLoader } from "pixi-loader/preact";
 
 export function LoadingState() {
