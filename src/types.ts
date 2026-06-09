@@ -1,4 +1,4 @@
-export type PixiLoaderType = "runner" | "snake";
+export type PixiLoaderType = "runner" | "snake" | "pacman";
 export type PixiLoaderTheme = "mono" | "terminal" | "sunset";
 
 export interface PixiLoaderOptions {

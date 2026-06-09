@@ -38,10 +38,14 @@ npm install pixi-loader
 
 ## Current loaders
 
-| Loader   | Status    | Description                                                     |
-| -------- | --------- | --------------------------------------------------------------- |
-| `runner` | Available | A Chrome Dino-style runner using the bundled dino sprite sheet. |
-| `snake`  | Available | A looping pixel snake that grows as it catches food.            |
+| Loader   | Status    | Description                                                      |
+| -------- | --------- | ---------------------------------------------------------------- |
+| `runner` | Available | A Chrome Dino-style runner using the bundled dino sprite sheet.  |
+| `snake`  | Available | A looping pixel snake that grows as it catches food.             |
+| `pacman` | Available | A Pac-style chase that eats pellets while a ghost trails behind. |
+
+The Pacman loader uses a bundled sprite sheet derived from the user-provided
+`111-1117023_pixel-art-pac-man-png-download-pacman-sprite-modified.png` asset.
 
 ## Design goals
 
@@ -67,7 +71,7 @@ const loader = createPixiLoader(canvas, {
 
 | Option                 | Type                               | Default     | Description                                         |
 | ---------------------- | ---------------------------------- | ----------- | --------------------------------------------------- |
-| `type`                 | `"runner" \| "snake"`              | `"runner"`  | Loader animation to render.                         |
+| `type`                 | `"runner" \| "snake" \| "pacman"`  | `"runner"`  | Loader animation to render.                         |
 | `theme`                | `"mono" \| "terminal" \| "sunset"` | `"mono"`    | Color palette.                                      |
 | `speed`                | `number`                           | `1`         | Animation speed multiplier.                         |
 | `pixelSize`            | `number`                           | `3`         | Pixel block size in canvas units.                   |

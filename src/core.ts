@@ -1,4 +1,5 @@
 import { createRunnerLoader } from "./loaders/runner";
+import { createPacmanLoader } from "./loaders/pacman";
 import { createSnakeLoader } from "./loaders/snake";
 import type {
   PixiLoaderInstance,
@@ -52,6 +53,7 @@ const PALETTES: Record<PixiLoaderTheme, PixiLoaderPalette> = {
 const LOADERS: Record<PixiLoaderType, PixiLoaderSceneFactory> = {
   runner: createRunnerLoader,
   snake: createSnakeLoader,
+  pacman: createPacmanLoader,
 };
 
 export function createPixiLoader(
