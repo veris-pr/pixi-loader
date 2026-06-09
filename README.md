@@ -67,6 +67,26 @@ const loader = createPixiLoader(canvas, {
 });
 ```
 
+### React
+
+```jsx
+import { PixiLoader } from "pixi-loader/react";
+
+export function LoadingState() {
+  return <PixiLoader type="pacman" theme="mono" aria-label="Loading games" />;
+}
+```
+
+### Preact
+
+```jsx
+import { PixiLoader } from "pixi-loader/preact";
+
+export function LoadingState() {
+  return <PixiLoader type="snake" theme="terminal" aria-label="Loading games" />;
+}
+```
+
 ### Options
 
 | Option                 | Type                               | Default     | Description                                         |
@@ -83,7 +103,6 @@ const loader = createPixiLoader(canvas, {
 - Tetris loader
 - Car racing loader
 - Pong loader
-- React and Preact adapters
 - Demo gallery
 
 ## Creating a new loader
