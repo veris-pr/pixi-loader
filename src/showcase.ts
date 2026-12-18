@@ -10,6 +10,8 @@ const icons: Record<string, string> = {
   down: "m6 9 6 6 6-6",
   close: "M6 6l12 12M6 18 18 6",
   send: "M12 20V4M5 11l7-7 7 7",
+  pause: "M8 5v14M16 5v14",
+  play: "M6 4l13 8-13 8Z",
   stop: "M8 8h8v8H8Z",
   code: "m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16",
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -51,10 +53,31 @@ let active: PixiLoaderInstance | undefined;
 let timer: number | undefined;
 let pending: string | undefined;
 let resumeFocus = false;
-const cards: PixiLoaderInstance[] = [];
+const cards = new Map<Element, PixiLoaderInstance>();
+const visibleCards = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      const loader = cards.get(entry.target);
+      if (entry.isIntersecting) loader?.start();
+      else loader?.stop();
+    }
+  },
+  { root: library },
+);
+const pause = get<HTMLButtonElement>("pause");
+function setPaused(paused: boolean) {
+  pause.title = paused ? "Resume animation" : "Pause animation";
+  pause.setAttribute("aria-label", pause.title);
+  pause.setAttribute("aria-pressed", String(paused));
+  if (paused) active?.stop();
+  else active?.start();
+}
+pause.onclick = () => setPaused(pause.getAttribute("aria-pressed") !== "true");
+
 function options(type = ids[selected]) {
   return {
     type,
+    respectReducedMotion: false,
     theme: theme.value as PixiLoaderTheme,
     speed: Number(speed.value),
     label: loaders[type].title + " loading animation",
@@ -118,7 +141,7 @@ function play(seconds = 10) {
   hint.textContent = "Simulated chat · Switch games while Pip thinks";
   status.classList.add("busy");
   active = createPixiLoader(canvas, options());
-  active.start();
+  setPaused(false);
   // Changing the animation must not postpone an in-flight reply.
   if (!pending || timer === undefined) {
     clearTimeout(timer);
@@ -201,13 +224,16 @@ get("games").onclick = () => {
     };
     choices.append(button);
     const card = createPixiLoader(preview, options(id));
-    cards.push(card);
-    button.onpointerenter = button.onfocus = () => card.start();
-    button.onpointerleave = button.onblur = () => card.stop();
+    cards.set(preview, card);
+    visibleCards.observe(preview);
   }
   choices.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
 };
-library.onclose = () => cards.splice(0).forEach((card) => card.destroy());
+library.onclose = () => {
+  visibleCards.disconnect();
+  cards.forEach((card) => card.destroy());
+  cards.clear();
+};
 
 get("code").onclick = () => {
   get("source").textContent = `<canvas id="wait" width="600" height="120"></canvas>
@@ -220,6 +246,7 @@ get("code").onclick = () => {
     type: "${ids[selected]}",
     theme: "${theme.value}",
     speed: ${speed.value},
+    respectReducedMotion: false,
   });
   loader.start();
 

@@ -8,7 +8,7 @@ React, Preact, Vue, Svelte, or any other browser UI layer.
 
 ## Arcade chat demo
 
-Run `vp install` and `vp dev`. The chat starts with a simulated reply in progress. The loader occupies the composer while the response is pending. Stop it or let it finish, then send a message to try it again. Replies are local examples. Nothing is sent to a model.
+Run `vp install` and `vp dev`. The showcase plays animations regardless of system motion preferences. Pause or resume using the button beside Stop. This override is specific to the demo and its copied snippet. The chat starts with a simulated reply in progress. The loader occupies the composer while the response is pending. Stop it or let it finish, then send a message to try it again. Replies are local examples. Nothing is sent to a model.
 
 Use the game name to preview all 21 loaders, the arrows to cycle, or the palette and speed controls to adjust the active animation. **Get code** copies a snippet for a project with the package installed. Link directly to a game with `?game=platform-jumper`.
 

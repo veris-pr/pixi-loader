@@ -277,6 +277,7 @@ h1 {
   position: absolute;
   inset: 0;
 }
+#pause,
 #stop {
   position: absolute;
   right: 12px;
@@ -290,6 +291,7 @@ h1 {
   box-shadow: 0 1px 4px #150f3222;
   border: 1px solid var(--edge);
 }
+#pause:hover,
 #stop:hover {
   background: #eeeaff;
 }
@@ -499,6 +501,7 @@ pre {
   .composer {
     height: clamp(76px, 20vw, 106px);
   }
+  #pause,
   #stop {
     width: 24px;
     height: 24px;
@@ -549,10 +552,12 @@ pre {
     font-size: 0.8rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #status.busy:before {
-    animation: none;
-  }
+#pause {
+  transform: translateX(-115%);
+}
+#pause[aria-pressed="true"] [data-icon="pause"],
+#pause[aria-pressed="false"] [data-icon="play"] {
+  display: none;
 }
 @media (max-height: 880px) {
   #log {
