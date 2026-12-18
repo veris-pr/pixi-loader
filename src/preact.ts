@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import type { JSX, VNode } from "preact";
+import type { JSX } from "preact";
 
 import { createPixiLoader } from "./core";
 import type { PixiLoaderOptions } from "./types";
@@ -19,7 +19,7 @@ export function PixiLoader({
   respectReducedMotion,
   label,
   ...canvasProps
-}: PixiLoaderPreactProps): VNode {
+}: PixiLoaderPreactProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

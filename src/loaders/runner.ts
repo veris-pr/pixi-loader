@@ -116,6 +116,7 @@ export function createRunnerLoader(): PixiLoaderScene {
     spriteLoaded: false,
   };
 
+  let elapsed = 0;
   return {
     name: "runner",
     setup() {
@@ -128,8 +129,12 @@ export function createRunnerLoader(): PixiLoaderScene {
       image.src = DINO_SPRITE_URL;
       state.spriteImage = image;
     },
-    update(context) {
-      stepRunner(state, context.speed);
+    update(context, deltaMs) {
+      elapsed += deltaMs * context.speed;
+      while (elapsed >= 1000 / 60) {
+        stepRunner(state);
+        elapsed -= 1000 / 60;
+      }
     },
     render(context) {
       renderRunner(state, context);
@@ -137,8 +142,8 @@ export function createRunnerLoader(): PixiLoaderScene {
   };
 }
 
-function stepRunner(state: RunnerState, speedMultiplier: number): void {
-  const speed = GAME_SPEED * speedMultiplier;
+function stepRunner(state: RunnerState): void {
+  const speed = GAME_SPEED;
   const dinoHeight = SPRITES.trexRun1.h * SPRITE_SCALE;
 
   state.frame = (state.frame + 1) % LOOP_FRAMES;

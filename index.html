@@ -2,369 +2,127 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pixi-loader showcase</title>
-    <style>
-      :root {
-        color: #171717;
-        background: #ffffff;
-        font-family:
-          Inter,
-          ui-sans-serif,
-          system-ui,
-          -apple-system,
-          BlinkMacSystemFont,
-          "Segoe UI",
-          sans-serif;
-        font-feature-settings: "liga";
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background:
-          radial-gradient(circle at 50% 0%, rgba(0, 112, 243, 0.08), transparent 360px), #ffffff;
-      }
-
-      main {
-        width: min(1120px, calc(100vw - 32px));
-        margin: 0 auto;
-        padding: 40px 0 56px;
-      }
-
-      .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 10px 0 56px;
-      }
-
-      .brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        color: #171717;
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: -0.32px;
-        text-decoration: none;
-      }
-
-      .brand-mark {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
-        background: #171717;
-        box-shadow: rgba(0, 0, 0, 0.08) 0 0 0 1px;
-      }
-
-      .docs-link {
-        min-height: 36px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 14px;
-        border-radius: 6px;
-        color: #171717;
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-        box-shadow: rgb(235, 235, 235) 0 0 0 1px;
-      }
-
-      .docs-link:focus-visible {
-        outline: 2px solid hsla(212, 100%, 48%, 1);
-        outline-offset: 2px;
-      }
-
-      .hero {
-        max-width: 720px;
-        margin: 0 auto 48px;
-        text-align: center;
-      }
-
-      .eyebrow {
-        width: fit-content;
-        margin: 0 auto 16px;
-        padding: 4px 10px;
-        border-radius: 9999px;
-        color: #0068d6;
-        background: #ebf5ff;
-        font-size: 12px;
-        font-weight: 500;
-      }
-
-      h1 {
-        margin: 0;
-        color: #171717;
-        font-size: clamp(40px, 8vw, 72px);
-        font-weight: 600;
-        line-height: 1;
-        letter-spacing: clamp(-2.88px, -0.04em, -1.6px);
-      }
-
-      .intro {
-        max-width: 620px;
-        margin: 20px auto 0;
-        color: #4d4d4d;
-        font-size: 18px;
-        line-height: 1.6;
-      }
-
-      .install {
-        width: fit-content;
-        max-width: 100%;
-        margin: 28px auto 0;
-        padding: 10px 14px;
-        border-radius: 8px;
-        color: #171717;
-        background: #ffffff;
-        font-family:
-          "SFMono-Regular", "Roboto Mono", "Menlo", "Monaco", "Liberation Mono", monospace;
-        font-size: 13px;
-        line-height: 1.5;
-        overflow-x: auto;
-        box-shadow:
-          rgba(0, 0, 0, 0.08) 0 0 0 1px,
-          rgba(0, 0, 0, 0.04) 0 2px 2px,
-          #fafafa 0 0 0 1px;
-      }
-
-      .showcase {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
-      }
-
-      .loader-card {
-        min-width: 0;
-        display: grid;
-        grid-template-rows: auto 1fr auto;
-        gap: 16px;
-        padding: 16px;
-        border-radius: 12px;
-        background: #ffffff;
-        box-shadow:
-          rgba(0, 0, 0, 0.08) 0 0 0 1px,
-          rgba(0, 0, 0, 0.04) 0 2px 2px,
-          rgba(0, 0, 0, 0.04) 0 8px 8px -8px,
-          #fafafa 0 0 0 1px;
-      }
-
-      .loader-copy {
-        display: grid;
-        gap: 8px;
-      }
-
-      .loader-title {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      h2 {
-        margin: 0;
-        color: #171717;
-        font-size: 24px;
-        font-weight: 600;
-        line-height: 1.33;
-        letter-spacing: -0.96px;
-      }
-
-      .loader-type {
-        padding: 3px 8px;
-        border-radius: 9999px;
-        color: #666666;
-        background: #fafafa;
-        font-family:
-          "SFMono-Regular", "Roboto Mono", "Menlo", "Monaco", "Liberation Mono", monospace;
-        font-size: 12px;
-        font-weight: 500;
-        white-space: nowrap;
-        box-shadow: rgb(235, 235, 235) 0 0 0 1px;
-      }
-
-      .loader-description {
-        margin: 0;
-        color: #4d4d4d;
-        font-size: 15px;
-        line-height: 1.55;
-      }
-
-      .stage {
-        display: grid;
-        place-items: center;
-        min-height: 156px;
-        padding: 18px;
-        border-radius: 10px;
-        background:
-          linear-gradient(90deg, rgba(23, 23, 23, 0.04) 1px, transparent 1px),
-          linear-gradient(rgba(23, 23, 23, 0.04) 1px, transparent 1px), #fafafa;
-        background-size: 18px 18px;
-        box-shadow: rgb(235, 235, 235) 0 0 0 1px;
-      }
-
-      canvas {
-        display: block;
-        width: 100%;
-        height: 112px;
-        border-radius: 8px;
-        background: #ffffff;
-        image-rendering: pixelated;
-        box-shadow: rgba(0, 0, 0, 0.08) 0 0 0 1px;
-      }
-
-      .loader-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 0;
-      }
-
-      .loader-meta span {
-        padding: 3px 8px;
-        border-radius: 9999px;
-        color: #666666;
-        background: #ffffff;
-        font-size: 12px;
-        line-height: 1.33;
-        box-shadow: rgb(235, 235, 235) 0 0 0 1px;
-      }
-
-      @media (max-width: 900px) {
-        .showcase {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      @media (max-width: 520px) {
-        main {
-          width: min(100% - 24px, 1120px);
-          padding: 24px 0 40px;
-        }
-
-        .topbar {
-          padding-bottom: 40px;
-        }
-
-        .hero {
-          margin-bottom: 32px;
-          text-align: left;
-        }
-
-        .eyebrow,
-        .install {
-          margin-left: 0;
-          margin-right: 0;
-        }
-
-        .intro {
-          margin-left: 0;
-          margin-right: 0;
-          font-size: 16px;
-        }
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#13102d" />
+    <title>pixi-loader · Arcade chat</title>
+    <link rel="stylesheet" href="./src/showcase.css" />
+    <link rel="icon" href="./src/pip.svg" />
   </head>
   <body>
-    <main>
-      <nav class="topbar" aria-label="Showcase navigation">
-        <a class="brand" href="./">
-          <span class="brand-mark" aria-hidden="true"></span>
-          pixi-loader
+    <canvas id="landscape" aria-hidden="true"></canvas>
+    <header class="nav">
+      <a class="brand" href="./"><img src="./src/pip.svg" alt="" />pixi-loader</a>
+      <nav>
+        <a
+          class="github"
+          href="https://github.com/veris-pr/pixi-loader"
+          target="_blank"
+          rel="noopener"
+          aria-label="GitHub repository"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 1a11 11 0 0 0-3.5 21.4c.55.1.75-.24.75-.53v-2.05c-3.05.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.68.08-.67.08-.67 1.1.08 1.69 1.13 1.69 1.13.98 1.69 2.58 1.2 3.2.91.1-.71.39-1.2.7-1.47-2.44-.28-5.01-1.23-5.01-5.45 0-1.2.43-2.19 1.14-2.96-.12-.28-.5-1.4.1-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.1-1.43 3.03-1.13 3.03-1.13.6 1.52.22 2.64.11 2.92a4.25 4.25 0 0 1 1.14 2.96c0 4.23-2.58 5.16-5.03 5.44.4.34.75 1 .75 2.04v3.04c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"
+            />
+          </svg>
+          <span>GitHub</span>
         </a>
-        <a class="docs-link" href="https://github.com/veris-pr/pixi-loader">GitHub</a>
+        <button id="code" class="glass"><i data-icon="code"></i>Get code</button>
       </nav>
-
-      <section class="hero" aria-labelledby="showcase-title">
-        <p class="eyebrow">Framework-independent canvas loaders</p>
-        <p>
-          Tiny pixel-game animations that run on a plain canvas, with optional React and Preact
-          bindings
-        </p>
-      </section>
-
-      <section class="showcase" aria-label="Available loader animations">
-        <article class="loader-card">
-          <div class="loader-copy">
-            <div class="loader-title">
-              <h2>Dino runner</h2>
-              <span class="loader-type">runner</span>
+    </header>
+    <main>
+      <div class="stage">
+        <section class="chat" aria-label="Simulated chat with Pip">
+          <header class="chatHead">
+            <div class="avatar"><img src="./src/pip.svg" alt="" /></div>
+            <div>
+              <h1>Pip</h1>
+              <div id="status" role="status"></div>
             </div>
-            <p class="loader-description">
-              A Chrome Dino-style loop with obstacles, jumps, and a bundled sprite fallback.
-            </p>
-          </div>
-          <div class="stage">
-            <canvas
-              data-loader="runner"
-              data-theme="mono"
-              data-label="Dino runner loading animation"
-            ></canvas>
-          </div>
-          <p class="loader-meta">
-            <span>mono</span>
-            <span>sprite</span>
-            <span>canvas</span>
-          </p>
-        </article>
-
-        <article class="loader-card">
-          <div class="loader-copy">
-            <div class="loader-title">
-              <h2>Snake</h2>
-              <span class="loader-type">snake</span>
+            <button id="reset" title="Reset conversation" aria-label="Reset conversation">
+              <i data-icon="reset"></i>
+            </button>
+          </header>
+          <div id="log" role="log" tabindex="0" aria-label="Messages"></div>
+          <div class="composer">
+            <div id="working">
+              <canvas id="player"></canvas>
+              <button id="stop" title="Stop response" aria-label="Stop response">
+                <i data-icon="stop"></i>
+              </button>
             </div>
-            <p class="loader-description">
-              A looping pixel snake that grows as it catches food inside a compact arena.
-            </p>
+            <form id="form" hidden>
+              <input
+                id="message"
+                maxlength="800"
+                placeholder="Message Pip…"
+                aria-label="Message Pip"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" title="Send message" aria-label="Send message">
+                <i data-icon="send"></i>
+              </button>
+            </form>
           </div>
-          <div class="stage">
-            <canvas
-              data-loader="snake"
-              data-theme="terminal"
-              data-label="Snake loading animation"
-            ></canvas>
+        </section>
+        <div class="controls glass" role="group" aria-label="Arcade loader controls">
+          <button id="games" title="Choose a game" aria-haspopup="dialog">
+            <i data-icon="grid"></i><span id="gameName"></span><i data-icon="down"></i>
+          </button>
+          <div class="step">
+            <button id="prev" aria-label="Previous game" title="Previous game">
+              <i data-icon="left"></i>
+            </button>
+            <span id="count"></span>
+            <button id="next" aria-label="Next game" title="Next game">
+              <i data-icon="right"></i>
+            </button>
           </div>
-          <p class="loader-meta">
-            <span>terminal</span>
-            <span>palette</span>
-            <span>isolated state</span>
-          </p>
-        </article>
-
-        <article class="loader-card">
-          <div class="loader-copy">
-            <div class="loader-title">
-              <h2>Pacman</h2>
-              <span class="loader-type">pacman</span>
-            </div>
-            <p class="loader-description">
-              A Pac-style chase that eats pellets while a ghost trails behind on the loop.
-            </p>
+          <div class="options">
+            <label title="Loader theme"
+              ><i data-icon="palette"></i><span id="themeText"></span>
+              <select id="theme" aria-label="Loader theme">
+                <option value="arcade">Arcade</option>
+                <option value="mono">Mono</option>
+                <option value="terminal">Terminal</option>
+                <option value="sunset">Sunset</option>
+              </select>
+            </label>
+            <label title="Playback speed"
+              ><i data-icon="speed"></i><span id="speedText"></span>
+              <select id="speed" aria-label="Playback speed">
+                <option>0.5</option>
+                <option selected>1</option>
+                <option>1.5</option>
+                <option>2</option>
+                <option>4</option>
+              </select>
+            </label>
+            <button id="replay" title="Replay loader" aria-label="Replay loader">
+              <i data-icon="replay"></i>
+            </button>
           </div>
-          <div class="stage">
-            <canvas
-              data-loader="pacman"
-              data-theme="sunset"
-              data-label="Pacman loading animation"
-            ></canvas>
-          </div>
-          <p class="loader-meta">
-            <span>sunset</span>
-            <span>sprite</span>
-            <span>action scene</span>
-          </p>
-        </article>
-      </section>
+        </div>
+        <p class="hint" id="hint">Simulated chat · Send a message to play the loader</p>
+      </div>
     </main>
-
-    <script type="module" src="/src/showcase.ts"></script>
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <header>
+        <h2 id="libraryTitle">Choose a loader</h2>
+        <button aria-label="Close" data-close><i data-icon="close"></i></button>
+      </header>
+      <div id="choices"></div>
+    </dialog>
+    <dialog id="snippet" aria-labelledby="codeTitle">
+      <header>
+        <h2 id="codeTitle">Use this loader</h2>
+        <button aria-label="Close" data-close><i data-icon="close"></i></button>
+      </header>
+      <p>With <code>pixi-loader</code> installed, add a canvas and run this module in your app.</p>
+      <pre id="source"></pre>
+      <button id="copy">Copy code</button>
+    </dialog>
+    <script type="module" src="./src/showcase.ts"></script>
   </body>
 </html>

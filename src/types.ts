@@ -1,5 +1,5 @@
-export type PixiLoaderType = "runner" | "snake" | "pacman";
-export type PixiLoaderTheme = "mono" | "terminal" | "sunset";
+export type PixiLoaderType = keyof typeof import("./registry").loaders;
+export type PixiLoaderTheme = "mono" | "terminal" | "sunset" | "arcade";
 
 export interface PixiLoaderOptions {
   readonly type?: PixiLoaderType;
@@ -42,4 +42,11 @@ export interface PixiLoaderPalette {
   readonly foreground: string;
   readonly muted: string;
   readonly accent: string;
+  readonly arcade?: Readonly<{
+    gold: string;
+    leaf: string;
+    hot: string;
+    blue: string;
+    pale: string;
+  }>;
 }

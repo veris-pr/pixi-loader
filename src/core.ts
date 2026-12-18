@@ -1,12 +1,9 @@
-import { createRunnerLoader } from "./loaders/runner";
-import { createPacmanLoader } from "./loaders/pacman";
-import { createSnakeLoader } from "./loaders/snake";
+import { loaders } from "./registry";
 import type {
   PixiLoaderInstance,
   PixiLoaderOptions,
   PixiLoaderPalette,
   PixiLoaderSceneContext,
-  PixiLoaderSceneFactory,
   PixiLoaderTheme,
   PixiLoaderType,
 } from "./types";
@@ -30,6 +27,13 @@ const DEFAULT_OPTIONS: NormalizedOptions = {
 };
 
 const PALETTES: Record<PixiLoaderTheme, PixiLoaderPalette> = {
+  arcade: {
+    background: "#ffffff",
+    foreground: "#282143",
+    muted: "#9381d4",
+    accent: "#8054ed",
+    arcade: { gold: "#ffbc27", leaf: "#56cf9a", hot: "#ff6062", blue: "#50a5ff", pale: "#dcd8fa" },
+  },
   mono: {
     background: "#ffffff",
     foreground: "#171717",
@@ -50,12 +54,6 @@ const PALETTES: Record<PixiLoaderTheme, PixiLoaderPalette> = {
   },
 };
 
-const LOADERS: Record<PixiLoaderType, PixiLoaderSceneFactory> = {
-  runner: createRunnerLoader,
-  snake: createSnakeLoader,
-  pacman: createPacmanLoader,
-};
-
 export function createPixiLoader(
   canvas: HTMLCanvasElement,
   options: PixiLoaderOptions = {},
@@ -71,7 +69,7 @@ export function createPixiLoader(
     throw new Error("pixi-loader could not create a 2D canvas context.");
   }
 
-  const scene = LOADERS[settings.type]();
+  const scene = loaders[settings.type].create();
   let animationFrame = 0;
   let lastFrameTime = 0;
   let running = false;
@@ -115,7 +113,7 @@ export function createPixiLoader(
   function tick(now: number): void {
     if (!running) return;
 
-    const deltaMs = Math.min(now - lastFrameTime, 50);
+    const deltaMs = clampNumber(now - lastFrameTime, 0, 50);
     lastFrameTime = now;
 
     scene.update(context, deltaMs);
@@ -152,11 +150,11 @@ function normalizeOptions(options: PixiLoaderOptions): NormalizedOptions {
 }
 
 function normalizeType(type: PixiLoaderOptions["type"]): PixiLoaderType {
-  return type && type in LOADERS ? type : DEFAULT_OPTIONS.type;
+  return type && Object.hasOwn(loaders, type) ? type : DEFAULT_OPTIONS.type;
 }
 
 function normalizeTheme(theme: PixiLoaderOptions["theme"]): PixiLoaderTheme {
-  return theme && theme in PALETTES ? theme : DEFAULT_OPTIONS.theme;
+  return theme && Object.hasOwn(PALETTES, theme) ? theme : DEFAULT_OPTIONS.theme;
 }
 
 function createSceneContext(
